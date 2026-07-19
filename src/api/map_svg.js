@@ -3,6 +3,7 @@ import * as topojson from 'topojson-client';
 import { territoriesById } from '../store/territory_data';
 import { visitedTerritories } from '../store/visited_territory_data';
 import { default as map_generic } from './map_generic';
+import { default as map_territories } from './map_territories';
 
 const _SVG_NS_URI = 'http://www.w3.org/2000/svg';
 
@@ -92,17 +93,12 @@ const drawMapOnSvg = (svg, dataMap) => {
     fill: 'none',
   });
 
-  const visitedDataMap = { ...dataMap.objects.countries };
-  visitedDataMap.geometries = visitedDataMap.geometries.filter((geometry) => {
-    const territory = territoriesById[geometry.id];
-    if (!territory) {
-      console.warn(
-        `Territory id ${geometry.id} not found in the territory list.`
-      );
-      return false;
-    }
-    return !!visitedTerritories[territory.code];
-  });
+  const { visitedDataMap, nonVisitedDataMap } =
+    map_territories.filterTerritories(
+      dataMap,
+      territoriesById,
+      visitedTerritories,
+    );
 
   drawTerritories(svg, path, dataMap, visitedDataMap, {
     'click': clickTerritoryHandler,
@@ -110,20 +106,6 @@ const drawMapOnSvg = (svg, dataMap) => {
     'stroke': '#ffffff',
     'stroke-width': '0.7',
   });
-
-  const nonVisitedDataMap = { ...dataMap.objects.countries };
-  nonVisitedDataMap.geometries = nonVisitedDataMap.geometries.filter(
-    (geometry) => {
-      const territory = territoriesById[geometry.id];
-      if (!territory) {
-        console.warn(
-          `Territory id ${geometry.id} not found in the territory list.`
-        );
-        return true;
-      }
-      return !visitedTerritories[territory.code];
-    }
-  );
 
   drawTerritories(svg, path, dataMap, nonVisitedDataMap, {
     'click': clickTerritoryHandler,

@@ -1,54 +1,68 @@
-import { reactive } from 'vue';
+/** @fileoverview Store module for tracking and persisting visited territories. */
+
+import { reactive, watch } from 'vue';
 import { territoriesByCode, territoryMetadata } from './territory_data';
 
 const _LOCAL_STORAGE_KEY = 'travel-track-visited-territories';
-const visitedTerritoriesCache = localStorage.getItem(_LOCAL_STORAGE_KEY);
-const visitedTerritories = visitedTerritoriesCache
-  ? JSON.parse(visitedTerritoriesCache)
-  : {};
 
-const visitedTerritoriesEntries = Object.entries(visitedTerritories);
-for (const [territoryCode, territoryState] of visitedTerritoriesEntries) {
-  if (!territoryState) delete visitedTerritories[territoryCode];
-  // Prune territories that are not on the original map.
-  // This helps in cleaning up data generated from bugs or obsolete territories.
-  if (!territoriesByCode[territoryCode]) {
-    delete visitedTerritories[territoryCode];
-  }
-}
+/**
+ * Loads the visited territories cache from localStorage.
+ *
+ * @returns {Record<string, boolean>} Object containing visited territory states keyed by territory code.
+ */
+const loadCache = () => {
+  const cache = typeof localStorage !== 'undefined' ? localStorage.getItem(_LOCAL_STORAGE_KEY) : null;
+  return cache ? JSON.parse(cache) : {};
+};
 
-class WorldTerritoryHandler {
-  get(territories, key) {
-    if (key === 'visitedCount') return Object.keys(territories).length;
-    if (key === 'visitedPercentage')
-      return Math.round(
-        (100 * Object.keys(territories).length) / territoryMetadata.size
-      );
-    return territories[key];
-  }
-
-  set(territories, key, value) {
-    if (value) {
-      territories[key] = value;
-      localStorage.setItem(_LOCAL_STORAGE_KEY, JSON.stringify(territories));
-    } else {
-      this.deleteProperty(territories, key);
+/**
+ * Prunes invalid territory codes and falsy entries from the visited territories object.
+ *
+ * @param {Record<string, boolean>} data - Visited territories state object.
+ * @returns {Record<string, boolean>} The cleaned visited territories object.
+ */
+const pruneCache = (data) => {
+  for (const [territoryCode, territoryState] of Object.entries(data)) {
+    if (!territoryState || !territoriesByCode[territoryCode]) {
+      delete data[territoryCode];
     }
-    return true; // Successful. Regardless of value;
   }
+  return data;
+};
 
-  deleteProperty(territories, key) {
-    delete territories[key];
-    localStorage.setItem(_LOCAL_STORAGE_KEY, JSON.stringify(territories));
-    return true; // Successful. Regardless of value;
-  }
-}
+const rawData = pruneCache(loadCache());
+const visitedTerritoriesStore = reactive(rawData);
 
-const visitedTerritoriesHandler = new WorldTerritoryHandler(this);
-const visitedTerritoriesProxy = new Proxy(
-  visitedTerritories,
-  visitedTerritoriesHandler
+Object.defineProperties(visitedTerritoriesStore, {
+  visitedCount: {
+    get() {
+      return Object.values(this).filter(Boolean).length;
+    },
+    enumerable: false,
+  },
+  visitedPercentage: {
+    get() {
+      const count = Object.values(this).filter(Boolean).length;
+      return Math.round((100 * count) / territoryMetadata.size);
+    },
+    enumerable: false,
+  },
+});
+
+watch(
+  visitedTerritoriesStore,
+  (newState) => {
+    for (const key of Object.keys(newState)) {
+      if (!newState[key]) {
+        delete newState[key];
+      }
+    }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(_LOCAL_STORAGE_KEY, JSON.stringify(newState));
+    }
+  },
+  { deep: true }
 );
-const visitedTerritoriesStore = reactive(visitedTerritoriesProxy);
 
+export const TEST_ONLY = { loadCache, pruneCache };
 export { visitedTerritoriesStore as visitedTerritories };

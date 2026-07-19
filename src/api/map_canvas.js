@@ -3,6 +3,7 @@ import * as topojson from 'topojson-client';
 import { territoriesById } from '../store/territory_data';
 import { visitedTerritories } from '../store/visited_territory_data';
 import { default as map_generic } from './map_generic';
+import { default as map_territories } from './map_territories';
 
 const drawFeatures = (context, path, dataMap, dataFeature, attributes) => {
   context.beginPath();
@@ -44,17 +45,12 @@ const drawMapOnCanvas = (canvas, dataMap) => {
     lineWidth: '2',
   });
 
-  const visitedDataMap = { ...dataMap.objects.countries };
-  visitedDataMap.geometries = visitedDataMap.geometries.filter((geometry) => {
-    const territory = territoriesById[geometry.id];
-    if (!territory) {
-      console.warn(
-        `Territory id ${geometry.id} not found in the territory list.`
-      );
-      return false;
-    }
-    return !!visitedTerritories[territory.code];
-  });
+  const { visitedDataMap, nonVisitedDataMap } =
+    map_territories.filterTerritories(
+      dataMap,
+      territoriesById,
+      visitedTerritories,
+    );
 
   drawFeatures(context, path, dataMap, visitedDataMap, {
     fillStyle: '#5ebe74',
@@ -64,20 +60,6 @@ const drawMapOnCanvas = (canvas, dataMap) => {
     strokeStyle: '#ffffff',
     lineWidth: '0.7',
   });
-
-  const nonVisitedDataMap = { ...dataMap.objects.countries };
-  nonVisitedDataMap.geometries = nonVisitedDataMap.geometries.filter(
-    (geometry) => {
-      const territory = territoriesById[geometry.id];
-      if (!territory) {
-        console.warn(
-          `Territory id ${geometry.id} not found in the territory list.`
-        );
-        return true;
-      }
-      return !visitedTerritories[territory.code];
-    }
-  );
 
   drawFeatures(context, path, dataMap, nonVisitedDataMap, {
     fillStyle: '#000000',

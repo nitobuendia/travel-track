@@ -9,15 +9,6 @@
   });
   const emit = defineEmits(['update:currentInViewLetter']);
 
-  const letterIsActive = {};
-  ALPHABET.forEach((letter) => {
-    letterIsActive[letter] = ref(currentInViewLetter === letter);
-  });
-  watch(currentInViewLetter, (newLetter, oldLetter) => {
-    letterIsActive[oldLetter].value = false;
-    letterIsActive[newLetter].value = true;
-  });
-
   /** Scrolls to the heading for the selected letter. */
   const scrollToCountryLetter = (letter) => {
     const headingForLetter = document.getElementById(letter);
@@ -29,12 +20,12 @@
   <nav id="country-alphabet-menu">
     <ul>
       <li
-        v-for="[letter, isActive] of Object.entries(letterIsActive)"
+        v-for="letter in ALPHABET"
         :key="letter"
       >
         <a
           :href="'#' + letter"
-          :class="{active: isActive.value}"
+          :class="{active: currentInViewLetter === letter}"
           @click.prevent="scrollToCountryLetter(letter)"
         >{{ letter }}</a>
       </li>

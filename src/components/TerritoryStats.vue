@@ -1,34 +1,25 @@
 <script setup>
-  import { ref, watch } from 'vue';
   import { territoryMetadata } from '../store/territory_data';
   import { visitedTerritories } from '../store/visited_territory_data';
   import PinComponent from './PinComponent.vue';
-
-  const visitedCount = ref(visitedTerritories.visitedCount);
-  const visitedPercentage = ref(visitedTerritories.visitedPercentage);
-
-  watch(visitedTerritories, () => {
-    visitedCount.value = visitedTerritories.visitedCount;
-    visitedPercentage.value = visitedTerritories.visitedPercentage;
-  });
 </script>
 
 <template>
   <section id="territory-stats">
     <div
       class="container"
-      :style="'--progress:' + visitedPercentage + '%;'">
+      :style="'--progress:' + visitedTerritories.visitedPercentage + '%;'">
       <PinComponent />
       <h1>Your Progress</h1>
       <div>
-        <span class="highlight">{{ visitedCount }}</span>
+        <span class="highlight">{{ visitedTerritories.visitedCount }}</span>
         /
         {{ territoryMetadata.size }}
         <br />
         <span class="subtitle">{{ territoryMetadata.memberName }}</span>
       </div>
       <div>
-        <span class="highlight">{{ visitedPercentage }}</span
+        <span class="highlight">{{ visitedTerritories.visitedPercentage }}</span
         >%
         <br />
         <span class="subtitle">of {{ territoryMetadata.name }}</span>

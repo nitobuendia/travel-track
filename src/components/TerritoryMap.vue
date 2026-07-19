@@ -32,12 +32,9 @@
     if (MAP_TYPE === 'svg') {
       drawMap = map_svg.drawMapOnSvg;
       drawElement = svg;
-      canvas.parentNode.removeChild(canvas);
     } else {
-      // if (MAP_TYPE === 'canvas')
       drawMap = map_canvas.drawMapOnCanvas;
       drawElement = canvas;
-      svg.parentNode.removeChild(svg);
     }
 
     drawMap(drawElement, dataMap);
@@ -57,10 +54,12 @@
   <section id="territory-map" ref="mapContainer">
     <PinComponent />
     <canvas
+      v-if="MAP_TYPE === 'canvas'"
       ref="canvasElement"
       width="960"
       height="600"></canvas>
     <svg
+      v-if="MAP_TYPE === 'svg'"
       ref="svgElement"
       width="100%"
       height="100%"
