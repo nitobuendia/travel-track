@@ -1,11 +1,14 @@
 <script setup>
+/**
+ * @fileoverview Vue component displaying the user's progress and stats.
+ */
   import { territoryMetadata } from '../store/territory_data';
   import { visitedTerritories } from '../store/visited_territory_data';
   import PinComponent from './PinComponent.vue';
 </script>
 
 <template>
-  <section id="territory-stats">
+  <section class="territory-stats">
     <div
       class="container"
       :style="'--progress:' + visitedTerritories.visitedPercentage + '%;'">
@@ -29,18 +32,18 @@
 </template>
 
 <style scoped>
-  #territory-stats {
+  .territory-stats {
     display: flex;
     justify-content: center;
   }
 
-  #territory-stats:has(.sticky) {
+  .territory-stats:has(.sticky) {
     position: sticky;
     top: 0;
     z-index: 6000;
   }
 
-  *:has(.sticky) + #territory-stats:has(.sticky) {
+  *:has(.sticky) + .territory-stats:has(.sticky) {
     top: 500px;
   }
 

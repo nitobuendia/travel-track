@@ -38,7 +38,3 @@ const filterTerritories = (dataMap, territoriesById, visitedTerritories) => {
 
 export { filterTerritories };
 
-export default {
-  filterTerritories,
-};
-

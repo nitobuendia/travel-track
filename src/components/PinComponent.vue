@@ -1,13 +1,19 @@
+<script setup>
+/**
+ * @fileoverview Vue component for pinning elements to the screen.
+ */
+</script>
+
 <template>
   <button
-    id="pin-element"
+    class="pin-element"
     v-on:click="$event.target.classList.toggle('sticky')">
     📌
   </button>
 </template>
 
 <style>
-  #pin-element {
+  .pin-element {
     background: transparent;
     border: none;
     clear: right;
@@ -17,7 +23,7 @@
     margin-right: 1em;
   }
 
-  #pin-element.sticky {
+  .pin-element.sticky {
     filter: saturate(100);
   }
 </style>

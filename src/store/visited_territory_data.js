@@ -31,6 +31,10 @@ const pruneCache = (data) => {
 };
 
 const rawData = pruneCache(loadCache());
+/**
+ * A reactive store containing the visited territories.
+ * @type {Record<string, boolean>}
+ */
 const visitedTerritoriesStore = reactive(rawData);
 
 Object.defineProperties(visitedTerritoriesStore, {
@@ -42,7 +46,7 @@ Object.defineProperties(visitedTerritoriesStore, {
   },
   visitedPercentage: {
     get() {
-      const count = Object.values(this).filter(Boolean).length;
+      const count = this.visitedCount;
       return Math.round((100 * count) / territoryMetadata.size);
     },
     enumerable: false,

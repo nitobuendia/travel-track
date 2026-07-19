@@ -1,4 +1,7 @@
 <script setup>
+/**
+ * @fileoverview Vue component that renders a fixed alphabet navigation menu.
+ */
   import { ref, watch } from 'vue';
 
   const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -9,15 +12,19 @@
   });
   const emit = defineEmits(['update:currentInViewLetter']);
 
-  /** Scrolls to the heading for the selected letter. */
+  /**
+   * Scrolls the page to the heading corresponding to the selected letter.
+   *
+   * @param {string} letter - The letter to scroll to.
+   */
   const scrollToCountryLetter = (letter) => {
     const headingForLetter = document.getElementById(letter);
     headingForLetter?.scrollIntoView({ behavior: 'smooth' });
-  }
+  };
 </script>
 
 <template>
-  <nav id="country-alphabet-menu">
+  <nav class="country-alphabet-menu">
     <ul>
       <li
         v-for="letter in ALPHABET"
@@ -34,7 +41,7 @@
 </template>
 
 <style scoped>
-  #country-alphabet-menu {
+  .country-alphabet-menu {
     color: var(--color-white);
     position: fixed;
     right: 4em;
@@ -45,7 +52,7 @@
   }
 
   @media only screen and ( (max-width: 1000px) or (max-height: 900px) ) {
-    #country-alphabet-menu {
+    .country-alphabet-menu {
       display: none;
     }
   }
@@ -71,7 +78,7 @@
     padding: 0.2em 0;
     text-align: center;
 
-    &:has(a.active) {
+    &:has(.active) {
       padding: 1em 0;
     }
   }

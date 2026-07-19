@@ -1,12 +1,19 @@
 <script setup>
+/**
+ * @fileoverview Vue component that displays a searchable, alphabetical list of territories.
+ */
   import { territoriesSet } from '../store/territory_data';
   import { visitedTerritories } from '../store/visited_territory_data';
-  import { ref, watch } from 'vue';
-  import { vIntersectionObserver } from '@vueuse/components'
+  import { computed, ref, watch } from 'vue';
+  import { vIntersectionObserver } from '@vueuse/components';
   import SearchBar from './SearchBar.vue';
   import AlphabetMenu from './AlphabetMenu.vue';
 
-  /** Toggles visited territories to show as visited or non visited. */
+  /**
+   * Toggles the visited status of a territory.
+   *
+   * @param {string} territoryCode - The unique code of the territory.
+   */
   const toggleVisitedTerritory = (territoryCode) => {
     const visitedState = visitedTerritories[territoryCode];
     visitedTerritories[territoryCode] = !visitedState;
@@ -23,11 +30,39 @@
       (t) => t.name.toLowerCase().includes(searchValue.value.toLowerCase())));
   });
 
-  let lastRenderedLetter = '';
+  /**
+   * Computed property that filters and organizes territories by their starting letter.
+   *
+   * @returns {Array<{ territory: Object, letter: string, isNewLetter: boolean }>} The organized list of territories.
+   */
+  const territoriesWithLetters = computed(() => {
+    const result = [];
+    let lastRenderedLetter = '';
+    for (const territory of territoriesSet) {
+      if (filteredTerritories.value.has(territory)) {
+        const letter = territory.name[0].toUpperCase();
+        const isNewLetter = letter !== lastRenderedLetter;
+        if (isNewLetter) {
+          lastRenderedLetter = letter;
+        }
+        result.push({
+          territory,
+          letter,
+          isNewLetter
+        });
+      }
+    }
+    return result;
+  });
+
   const currentInViewLetters = new Set();
   let currentInViewLetter = ref('A');
 
-  /** Processes letters in viewport to understand current letter in view. */
+  /**
+   * Processes intersection observer events to update the currently viewed letter.
+   *
+   * @param {Array<IntersectionObserverEntry>} entries - The intersection observer entries.
+   */
   const onLetterScroll = ([entry] /* : IntersectionObserverEntry[] */) => {
     const letter = entry?.target?.id;
     if (!letter) return;
@@ -48,29 +83,27 @@
 </script>
 
 <template>
-  <section id="territory-list">
+  <section class="territory-list">
     <SearchBar v-model:searchValue="searchValue" />
     <AlphabetMenu v-model:currentInViewLetter="currentInViewLetter" />
     <template
-      v-for="territory of territoriesSet"
-      :key="territory.id">
-      <template v-if="filteredTerritories.has(territory)">
-        <template v-if="territory.name[0].toUpperCase() !== lastRenderedLetter">
+      v-for="item of territoriesWithLetters"
+      :key="item.territory.id">
+        <template v-if="item.isNewLetter">
           <h2
-            :id="territory.name[0].toUpperCase()"
+            :id="item.letter"
             v-intersection-observer="onLetterScroll"
             class="territory-heading"
             >
-            {{ lastRenderedLetter = territory.name[0].toUpperCase() }}
+            {{ item.letter }}
           </h2>
         </template>
         <div
-          :id="`territory-${territory.code}`"
           class="territory"
-          @click="toggleVisitedTerritory(territory.code)">
-          <span class="territory-name">{{ territory.name }}</span>
+          @click="toggleVisitedTerritory(item.territory.code)">
+          <span class="territory-name">{{ item.territory.name }}</span>
           <span
-            v-if="visitedTerritories[territory.code]"
+            v-if="visitedTerritories[item.territory.code]"
             class="territory-visited-status visited"
             >Visited</span
           >
@@ -80,13 +113,12 @@
             >Not Visited</span
           >
         </div>
-      </template>
     </template>
   </section>
 </template>
 
 <style scoped>
-  #territory-list {
+  .territory-list {
     display: table;
     margin-top: 3rem;
     margin-left: 3rem;

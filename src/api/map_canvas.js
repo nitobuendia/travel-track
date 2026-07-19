@@ -1,31 +1,20 @@
+/**
+ * @fileoverview Provides functionality to draw maps using the HTML5 Canvas API.
+ */
+
 import * as d3_geo from 'd3-geo';
 import * as topojson from 'topojson-client';
 import { territoriesById } from '../store/territory_data';
 import { visitedTerritories } from '../store/visited_territory_data';
-import { default as map_generic } from './map_generic';
-import { default as map_territories } from './map_territories';
+import * as map_generic from './map_generic';
+import * as map_territories from './map_territories';
 
-const drawFeatures = (context, path, dataMap, dataFeature, attributes) => {
-  context.beginPath();
-
-  if (dataFeature) {
-    path(topojson.feature(dataMap, dataFeature));
-  } else {
-    path(dataMap);
-  }
-
-  let isFill = false;
-  let isStroke = false;
-  for (const [attributeName, attributeValue] of Object.entries(attributes)) {
-    context[attributeName] = attributeValue;
-    if (attributeName === 'fillStyle') isFill = true;
-    if (attributeName === 'strokeStyle') isStroke = true;
-  }
-  if (isFill) context.fill();
-  if (isStroke) context.stroke();
-  context.restore();
-};
-
+/**
+ * Draws the world map and territory layers onto the provided canvas.
+ *
+ * @param {HTMLCanvasElement} canvas - The canvas element to draw on.
+ * @param {Object} dataMap - The TopoJSON data map.
+ */
 const drawMapOnCanvas = (canvas, dataMap) => {
   const outline = { type: 'Sphere' };
 
@@ -71,6 +60,34 @@ const drawMapOnCanvas = (canvas, dataMap) => {
   });
 };
 
-export default {
-  drawMapOnCanvas,
+/**
+ * Draws specific geographic features onto the canvas context.
+ *
+ * @param {CanvasRenderingContext2D} context - The canvas rendering context.
+ * @param {Function} path - The D3 geographic path generator.
+ * @param {Object} dataMap - The TopoJSON data map.
+ * @param {Object|null} dataFeature - The specific feature to draw, or null to draw the entire map.
+ * @param {Object} attributes - Styling attributes for the drawing (e.g., fillStyle, strokeStyle).
+ */
+const drawFeatures = (context, path, dataMap, dataFeature, attributes) => {
+  context.beginPath();
+
+  if (dataFeature) {
+    path(topojson.feature(dataMap, dataFeature));
+  } else {
+    path(dataMap);
+  }
+
+  let isFill = false;
+  let isStroke = false;
+  for (const [attributeName, attributeValue] of Object.entries(attributes)) {
+    context[attributeName] = attributeValue;
+    if (attributeName === 'fillStyle') isFill = true;
+    if (attributeName === 'strokeStyle') isStroke = true;
+  }
+  if (isFill) context.fill();
+  if (isStroke) context.stroke();
+  context.restore();
 };
+
+export { drawMapOnCanvas };

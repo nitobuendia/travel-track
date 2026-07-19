@@ -11,7 +11,10 @@
 </template>
 
 <script setup>
-const searchValue = defineModel('searchValue')
+/**
+ * @fileoverview Vue component for the territory search input field.
+ */
+const searchValue = defineModel('searchValue');
 const emit = defineEmits(['update:searchValue']);
 </script>
 

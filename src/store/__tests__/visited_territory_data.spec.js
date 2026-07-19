@@ -5,7 +5,9 @@ import { visitedTerritories, TEST_ONLY } from '../visited_territory_data';
 
 describe('visitedTerritories', () => {
   beforeEach(() => {
-    localStorage.clear();
+    if (typeof localStorage !== 'undefined') {
+      localStorage.clear();
+    }
     for (const key in visitedTerritories) {
       delete visitedTerritories[key];
     }
